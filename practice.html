@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Listening Practice</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f172a;--s1:#1e293b;--s2:#334155;--s3:#475569;
+  --bdr:#475569;--acc:#3b82f6;--teal:#0d9488;
+  --txt:#f1f5f9;--dim:#94a3b8;
+  --ok:#22c55e;--ng:#ef4444;--wrn:#f97316;--cur:#fbbf24;--pur:#8b5cf6;
+}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;font-size:15px}
+
+/* ── OVERLAY ───────────────────────── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;
+  flex-direction:column;align-items:center;justify-content:center;
+  z-index:500;gap:16px;padding:24px;text-align:center}
+.overlay.show{display:flex}
+.overlay h2{color:var(--acc);font-size:1.5rem}
+.overlay p{color:var(--dim);max-width:440px;line-height:1.85}
+.overlay code{background:var(--s2);padding:2px 6px;border-radius:4px;font-size:.82rem}
+
+/* ── NAVBAR ────────────────────────── */
+#nav{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 20px;background:var(--s1);border-bottom:1px solid var(--bdr);
+  position:sticky;top:0;z-index:200;gap:10px;flex-wrap:wrap}
+#nav-title{font-size:1rem;font-weight:700;color:var(--acc);white-space:nowrap}
+#nav-r{display:flex;gap:6px;flex-wrap:wrap}
+.nb{background:none;border:1px solid var(--bdr);color:var(--txt);
+  padding:5px 11px;border-radius:6px;cursor:pointer;font-size:.8rem;transition:.2s;white-space:nowrap}
+.nb:hover,.nb.on{background:var(--acc);border-color:var(--acc)}
+.nb:disabled{opacity:.35;cursor:default;background:none!important;border-color:var(--bdr)!important}
+
+/* ── SCREENS ───────────────────────── */
+.scr{display:none;max-width:980px;margin:0 auto;padding:22px 16px}
+.scr.on{display:block}
+
+/* ── COMMON COMPONENTS ─────────────── */
+.card{background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.stitle{font-size:1.15rem;font-weight:700;margin-bottom:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Buttons */
+.btn{border:none;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:.84rem;transition:.2s;white-space:nowrap}
+.btn:disabled{opacity:.35;cursor:default}
+.bp{background:var(--acc);color:#fff}.bp:hover{opacity:.85}
+.bs{background:var(--s2);color:var(--txt);border:1px solid var(--bdr)}.bs:hover{background:var(--s3)}
+.bg{background:#16a34a;color:#fff}.bg:hover{opacity:.85}
+.bw{background:#92400e;color:#fff}.bw:hover{opacity:.85}
+.br{background:var(--ng);color:#fff}.br:hover{opacity:.85}
+.bpur{background:var(--pur);color:#fff}.bpur:hover{opacity:.85}
+.bwrn{background:var(--s2);color:var(--wrn);border:1px solid #c2410c55}.bwrn:hover{background:#431407}
+
+/* Status badges */
+.sb{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.73rem;font-weight:700}
+.sn{background:var(--bdr);color:var(--dim)}
+.sw{background:#7c3aed22;color:#a78bfa;border:1px solid #7c3aed44}
+.sd{background:#16a34a22;color:var(--ok);border:1px solid #16a34a44}
+.sk{background:#c2410c22;color:var(--wrn);border:1px solid #c2410c44}
+
+/* Text input */
+.ti{background:var(--s2);border:1px solid var(--bdr);color:var(--txt);
+  padding:8px 12px;border-radius:8px;font-size:.9rem;outline:none;flex:1;min-width:160px}
+.ti:focus{border-color:var(--acc)}
+
+/* Tables */
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.tbl th{padding:9px 10px;background:var(--s2);color:var(--dim);font-weight:600;
+  text-align:left;border-bottom:1px solid var(--bdr)}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+.tbl tr:hover td{background:var(--s2)}
+
+/* ── USER SCREEN ───────────────────── */
+#u-cur{display:flex;align-items:center;gap:12px;padding:14px 18px;
+  background:var(--s2);border-radius:10px;margin-bottom:16px}
+#u-cur .lbl{color:var(--dim);font-size:.85rem}
+#u-cur .nm{font-size:1.05rem;font-weight:700;color:var(--acc)}
+
+/* ── HOME SCREEN ───────────────────── */
+#stat-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.sc{background:var(--s1);border:1px solid var(--bdr);border-radius:10px;
+  padding:10px 16px;text-align:center;min-width:88px}
+.sc .v{font-size:1.75rem;font-weight:700}
+.sc .l{font-size:.7rem;color:var(--dim);margin-top:2px}
+
+/* ── PRACTICE SCREEN ───────────────── */
+#ph{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+#ph .pn{color:var(--dim);font-size:.9rem}
+#ph .tm{margin-left:auto;color:var(--cur);font-weight:700;font-size:.9rem}
+
+/* Audio */
+#ac{display:flex;justify-content:center;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.ct{background:var(--s2);color:var(--txt);border:none;padding:7px 10px;
+  border-radius:7px;cursor:pointer;font-size:.78rem;transition:.2s}
+.ct:hover{background:var(--teal)}
+#bp2{background:var(--acc);padding:7px 22px;font-weight:700}
+#bp2:hover{opacity:.85}
+
+.sr{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--dim);margin-top:7px}
+.sr input[type=range]{flex:1;accent-color:var(--acc);cursor:pointer}
+.sr .sl{white-space:nowrap;min-width:36px}
+
+#spd-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px}
+#spd-row .lbl{font-size:.76rem;color:var(--dim);white-space:nowrap}
+.sp{background:var(--s2);color:var(--dim);border:1px solid var(--bdr);
+  padding:4px 8px;border-radius:5px;cursor:pointer;font-size:.74rem}
+.sp.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sp:hover:not(.on){border-color:var(--acc);color:var(--txt)}
+
+/* Text display */
+#pbar{height:5px;background:var(--bdr);border-radius:3px;margin-bottom:14px}
+#pbf{height:100%;background:var(--ok);border-radius:3px;transition:width .25s}
+#td{font-family:'Courier New',monospace;font-size:1.38rem;line-height:2.45;
+  letter-spacing:.02em;margin-bottom:12px;min-height:56px;outline:none}
+.wg{display:inline-block;white-space:nowrap}
+.ch{display:inline-block;min-width:.54em;text-align:center}
+.ch.au {color:var(--dim)}
+.ch.ty {color:var(--ok)}
+.ch.mi {color:var(--wrn)}
+.ch.cu {color:var(--cur);border-bottom:2px solid var(--cur);animation:blink 1s infinite}
+.ch.bl {color:var(--s3)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes shake{0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}40%{transform:translateX(8px)}
+  60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shake .3s ease}
+
+#stmsg{font-size:.84rem;color:var(--dim);text-align:center;min-height:22px;padding:2px 0}
+#stmsg.ok{color:var(--ok);font-weight:700}
+#stmsg.bad{color:var(--wrn);font-weight:600}
+
+#ta{display:none;margin-top:14px;padding:12px 16px;
+  background:var(--s2);border-radius:8px;border-left:3px solid var(--teal)}
+#ta .lbl{font-size:.7rem;color:var(--dim);margin-bottom:4px}
+#ta #tt{font-size:.95rem;line-height:1.7}
+
+/* Action / nav buttons */
+#arow{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+#arow .btn{flex:1;text-align:center;min-width:100px}
+#pnav{display:flex;gap:7px}
+#pnav .btn{flex:1;text-align:center}
+.mid{flex:.45!important;font-size:.78rem!important}
+
+/* ── COMPLETE OVERLAY ──────────────── */
+#ocmp .card2{background:var(--s1);border:1px solid var(--ok);border-radius:16px;
+  padding:32px 28px;text-align:center;max-width:400px;width:100%}
+#ocmp h2{color:var(--ok);font-size:2rem;margin-bottom:6px}
+.ct2{font-size:.8rem;color:var(--dim);margin-bottom:12px}
+.cja{background:var(--s2);border-left:3px solid var(--teal);border-radius:6px;
+  padding:11px 14px;text-align:left;margin-bottom:16px}
+.cja .lbl{font-size:.7rem;color:var(--dim);margin-bottom:4px}
+.ca{display:flex;gap:8px;justify-content:center}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="ofile">
+  <h2>📂 データファイルの読み込み</h2>
+  <p><code>data.txt</code> を選択してください。<br>次回以降は自動読み込みされます。</p>
+  <label class="btn bp" for="finp" style="padding:10px 24px;cursor:pointer">📁 data.txt を選択</label>
+  <input type="file" id="finp" accept=".txt" style="display:none">
+  <p style="font-size:.77rem;color:#555;line-height:2">
+    ローカルサーバー使用時はファイル選択不要：<br>
+    <code>python -m http.server 8080</code> → <code>http://localhost:8080</code>
+  </p>
+</div>
+
+<div class="overlay" id="ocmp">
+  <div class="card2">
+    <h2>🎉 正解！</h2>
+    <div class="ct2" id="ctime"></div>
+    <div class="cja"><div class="lbl">🇯🇵 日本語訳</div><div id="cja"></div></div>
+    <div class="ca">
+      <button class="btn bs" onclick="closeCmp()">閉じる</button>
+      <button class="btn bp" id="cnext" onclick="nextCmp()">次の問題 →</button>
+    </div>
+  </div>
+</div>
+
+<nav id="nav">
+  <span id="nav-title">🎧 English Listening Practice</span>
+  <div id="nav-r">
+    <button class="nb" onclick="go('user')">👤 ユーザー</button>
+    <button class="nb" id="nhome" onclick="go('home')">📋 問題一覧</button>
+    <button class="nb" id="nprac" onclick="go('prac')" disabled>🎧 練習中</button>
+    <button class="nb" onclick="reloadData()" title="data.txtを再読み込み">🔄 データ更新</button>
+  </div>
+</nav>
+
+<div class="scr" id="scr-user">
+  <div class="stitle">👤 ユーザー管理</div>
+  <div id="u-cur">
+    <span class="lbl">現在のユーザー：</span>
+    <span class="nm" id="u-nm">（未選択）</span>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="tbl" id="utbl">
+      <thead><tr><th>ユーザー名</th><th>問題数</th><th>✅正解</th><th>操作</th></tr></thead>
+      <tbody id="utb"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="row">
+      <input type="text" class="ti" id="nname" placeholder="新しいユーザー名（最大30文字）" maxlength="30"
+             onkeydown="if(event.key==='Enter')addUser()">
+      <button class="btn bp" onclick="addUser()">＋ 追加</button>
+    </div>
+  </div>
+  <button class="btn bg" id="gtohome" onclick="go('home')" style="width:100%;padding:13px;font-size:.95rem">
+    問題一覧へ進む →
+  </button>
+</div>
+
+<div class="scr" id="scr-home">
+  <div class="row" style="margin-bottom:16px;justify-content:space-between;flex-wrap:wrap">
+    <div class="stitle" style="margin-bottom:0">📋 問題一覧・進捗管理</div>
+    <span id="hnm" style="color:var(--acc);font-weight:700"></span>
+  </div>
+  <div id="stat-row">
+    <div class="sc"><div class="v" id="stot">0</div><div class="l">総問題</div></div>
+    <div class="sc"><div class="v" id="sdone" style="color:var(--ok)">0</div><div class="l">✅ 正解</div></div>
+    <div class="sc"><div class="v" id="swip"  style="color:#a78bfa">0</div><div class="l">📝 実施中</div></div>
+    <div class="sc"><div class="v" id="sskip" style="color:var(--wrn)">0</div><div class="l">⏭ スキップ</div></div>
+    <div class="sc"><div class="v" id="snone" style="color:var(--dim)">0</div><div class="l">— 未実施</div></div>
+  </div>
+  <div class="card" style="padding:0;overflow-x:auto">
+    <table class="tbl" id="htbl">
+      <thead><tr>
+        <th>No.</th><th>音声ファイル</th><th>状態</th>
+        <th>最終実施</th><th>正解日時</th><th>最速</th><th>操作</th>
+      </tr></thead>
+      <tbody id="htb"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="scr" id="scr-prac">
+
+  <div id="ph">
+    <button class="btn bs" style="font-size:.78rem;padding:5px 9px" onclick="go('home')">← 一覧</button>
+    <span class="pn" id="pnum">— / —</span>
+    <span id="pbadge"></span>
+    <span class="tm" id="ptimer">⏱ 0秒</span>
+  </div>
+
+  <div class="card">
+    <audio id="aud"></audio>
+    <div id="ac">
+      <button class="ct" onclick="sr(-4)">◀◀ −4s</button>
+      <button class="ct" onclick="sr(-2)">◀ −2s</button>
+      <button class="ct" onclick="aud.currentTime=0">⏮ 最初</button>
+      <button class="ct" id="bp2" onclick="tp()">▶ 再生</button>
+      <button class="ct" onclick="sr(2)">+2s ▶</button>
+      <button class="ct" onclick="sr(4)">+4s ▶▶</button>
+    </div>
+    <div class="sr">
+      <span id="tc">0:00</span>
+      <input type="range" id="sbar" min="0" max="100" step="0.1" value="0"
+             oninput="osi()" onchange="osc()">
+      <span id="tt">0:00</span>
+    </div>
+    <div id="spd-row">
+      <span class="lbl">再生速度：</span>
+      <button class="sp" data-v=".5"  onclick="spd(.5)">0.5×</button>
+      <button class="sp" data-v=".75" onclick="spd(.75)">0.75×</button>
+      <button class="sp on" data-v="1"  onclick="spd(1)">1.0×</button>
+      <button class="sp" data-v="1.25" onclick="spd(1.25)">1.25×</button>
+      <button class="sp" data-v="1.5"  onclick="spd(1.5)">1.5×</button>
+      <button class="sp" data-v="1.75" onclick="spd(1.75)">1.75×</button>
+      <button class="sp" data-v="2"    onclick="spd(2)">2.0×</button>
+    </div>
+    <div class="sr" style="margin-top:8px">
+      <span class="sl">🔈</span>
+      <input type="range" id="vbar" min="0" max="1" step="0.01" value="1"
+             oninput="Q('aud').volume=this.value">
+      <span class="sl">🔊 音量</span>
+    </div>
+    <div class="sr" style="margin-top:10px;justify-content:flex-start;gap:8px">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;color:var(--txt);font-size:.8rem">
+        <input type="checkbox" id="chkRepeat" style="width:15px;height:15px;accent-color:var(--acc);cursor:pointer">
+        🔁 終了後1秒でリピート再生
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="pbar"><div id="pbf" style="width:0%"></div></div>
+    <div id="td" tabindex="0"></div>
+    <div id="stmsg">▲ 音声を聞いて英文をキー入力してください</div>
+    <div id="ta"><div class="lbl">🇯🇵 日本語訳</div><div id="tt2"></div></div>
+  </div>
+
+  <div id="arow">
+    <button class="btn bs" id="bresume" onclick="resume()" style="display:none">📂 前回の続きを再開</button>
+    <button class="btn bpur" id="bwskip" onclick="skipWord()">🔤 単語スキップ</button>
+    <button class="btn bwrn" id="bskip"  onclick="skipAll()">⏭ 全スキップ（答えを表示）</button>
+  </div>
+
+  <div id="pnav">
+    <button class="btn bs" id="bprev" onclick="prev()">← 前</button>
+    <button class="btn bs mid" id="brst" onclick="rst()">🔄 リセット</button>
+    <button class="btn bs" id="bnext" onclick="next()">次 →</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════
+function Q(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function iso(){ return new Date().toISOString(); }
+function fmtD(s){
+  const d=new Date(s),z=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+function fmtT(s){
+  if(!s||isNaN(s))return'0:00';
+  return`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+}
+function mk(tag,cls){ const e=document.createElement(tag); if(cls)e.className=cls; return e; }
+
+// ════════════════════════════════════════════
+// AUDIO SYNTHESIS
+// ════════════════════════════════════════════
+let _ac=null;
+function ac(){
+  if(!_ac)_ac=new(window.AudioContext||window.webkitAudioContext)();
+  if(_ac.state==='suspended')_ac.resume();
+  return _ac;
+}
+function tn(f,tp,vol,t,dur){
+  const c=ac(),o=c.createOscillator(),g=c.createGain();
+  o.connect(g);g.connect(c.destination);
+  o.type=tp;o.frequency.value=f;
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.start(t);o.stop(t+dur+.02);
+}
+function playDing(){const t=ac().currentTime;tn(880,'sine',.22,t,.12);tn(1320,'sine',.10,t+.06,.08);}
+function playBuzz(){const t=ac().currentTime;tn(130,'sawtooth',.28,t,.18);tn(90,'square',.18,t+.02,.15);}
+function playWSkip(){const t=ac().currentTime;tn(440,'sine',.12,t,.08);tn(330,'sine',.10,t+.09,.1);tn(220,'sine',.08,t+.2,.15);}
+function playFanfare(){
+  const n=ac().currentTime;
+  [{f:329.63,t:.0,d:.09,v:.18},{f:415.3,t:.09,d:.09,v:.18},{f:523.25,t:.18,d:.09,v:.18},
+   {f:659.25,t:.27,d:.09,v:.18},{f:783.99,t:.36,d:.09,v:.18},{f:1046.5,t:.45,d:.12,v:.18},
+   {f:523.25,t:.58,d:.55,v:.14},{f:659.25,t:.58,d:.55,v:.11},
+   {f:783.99,t:.58,d:.55,v:.09},{f:1046.5,t:.58,d:.55,v:.07}]
+  .forEach(({f,t,d,v})=>tn(f,'square',v,n+t,d));
+}
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let problems=[], curI=0, chars=[], curP=0;
+let progress={}, users=[], curU='';
+let seeking=false, timerIv=null, timerSec=0, timerOn=false;
+let repeatTimer=null;
+let retryMode=false, inited=false;
+let usedWordSkip=false; // 単語スキップを利用したかどうかのフラグ
+
+const KU='elp_u', KCU='elp_cu', KD='elp_dc';
+const KP=u=>`elp_p_${u}`;
+
+// ════════════════════════════════════════════
+// DATA LOADING
+// ════════════════════════════════════════════
+async function init(){
+  loadUsers();
+  await loadData();
+  if(!curU||!users.includes(curU)) go('user');
+  else { loadProg(); go('home'); }
+}
+
+async function loadData(){
+  const c=localStorage.getItem(KD);
+  if(c){parse(c);if(problems.length){inited=true;return;}}
+  try{
+    const r=await fetch('data.txt');
+    if(r.ok){const t=await r.text();localStorage.setItem(KD,t);parse(t);inited=true;return;}
+  }catch{}
+  await pickFile();
+}
+
+function pickFile(){
+  return new Promise(res=>{
+    Q('ofile').classList.add('show');
+    const inp=Q('finp');
+    function h(e){
+      const f=e.target.files[0];if(!f)return;
+      const rd=new FileReader();
+      rd.onload=ev=>{
+        localStorage.setItem(KD,ev.target.result);
+        parse(ev.target.result);
+        Q('ofile').classList.remove('show');
+        inited=true; inp.removeEventListener('change',h); res();
+      };
+      rd.readAsText(f,'UTF-8');
+    }
+    inp.addEventListener('change',h);
+  });
+}
+
+function reloadData(){ localStorage.removeItem(KD); location.reload(); }
+
+function parse(raw){
+  problems=[];
+  raw.split('\n').forEach(line=>{
+    line=line.trim(); if(!line||line[0]==='#')return;
+    const c1=line.indexOf(':'),c2=line.indexOf(':',c1+1),c3=line.indexOf(':',c2+1);
+    if(c1<0||c2<0||c3<0)return;
+    const n=parseInt(line.slice(0,c1));if(isNaN(n))return;
+    
+    let file = line.slice(c1+1,c2).trim();
+    // 要件9：フォーマット「音楽ファイル名」への対応。ファイル名が「」で囲まれていれば除去
+    if(file.startsWith('「') && file.endsWith('」')){
+      file = file.slice(1, -1);
+    }
+    
+    problems.push({n,file:file,text:line.slice(c2+1,c3),ja:line.slice(c3+1)});
+  });
+  problems.sort((a,b)=>a.n-b.n);
+}
+
+// ════════════════════════════════════════════
+// USER MANAGEMENT
+// ════════════════════════════════════════════
+function loadUsers(){
+  users=JSON.parse(localStorage.getItem(KU)||'[]');
+  curU=localStorage.getItem(KCU)||'';
+  if(curU&&!users.includes(curU))curU='';
+}
+function saveUsers(){ localStorage.setItem(KU,JSON.stringify(users)); }
+function saveCU(){ localStorage.setItem(KCU,curU); }
+
+function addUser(){
+  const n=Q('nname').value.trim();
+  if(!n){alert('ユーザー名を入力してください');return;}
+  if(users.includes(n)){alert('そのユーザー名は既に使用されています');return;}
+  users.push(n); saveUsers();
+  if(!curU){curU=n;saveCU();loadProg();}
+  Q('nname').value=''; renderU();
+}
+
+function selUser(n){curU=n;saveCU();loadProg();renderU();go('home');}
+
+function delUser(n){
+  if(!confirm(`ユーザー「${n}」とその進捗データを完全に削除しますか？\nこの操作は元に戻せません。`))return;
+  users=users.filter(u=>u!==n); saveUsers();
+  localStorage.removeItem(KP(n));
+  if(curU===n){curU=users[0]||'';saveCU();loadProg();}
+  renderU();
+  if(!curU)go('user');
+}
+
+function renderU(){
+  Q('u-nm').textContent=curU||'（未選択）';
+  Q('gtohome').disabled=!curU||!problems.length;
+  const tb=Q('utb'); tb.innerHTML='';
+  if(!users.length){
+    tb.innerHTML='<tr><td colspan="4" style="color:var(--dim);text-align:center;padding:18px">ユーザーが登録されていません</td></tr>';
+    return;
+  }
+  users.forEach(u=>{
+    const pd=JSON.parse(localStorage.getItem(KP(u))||'{}');
+    const done=Object.values(pd).filter(v=>v.status==='completed').length;
+    const isCur=u===curU;
+    const tr=mk('tr');
+    tr.innerHTML=`
+      <td style="font-weight:${isCur?700:400};color:${isCur?'var(--acc)':'var(--txt)'}">
+        ${isCur?'▶ ':''}${esc(u)}</td>
+      <td>${problems.length}</td>
+      <td style="color:var(--ok)">${done}</td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        ${!isCur?`<button class="btn bp" style="padding:3px 9px;font-size:.76rem" onclick="selUser('${esc(u)}')">選択</button>`
+               :'<span style="font-size:.74rem;color:var(--dim)">使用中</span>'}
+        <button class="btn br" style="padding:3px 9px;font-size:.76rem" onclick="delUser('${esc(u)}')">削除</button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// ════════════════════════════════════════════
+// PROGRESS
+// ════════════════════════════════════════════
+function loadProg(){
+  if(!curU){progress={};return;}
+  const s=localStorage.getItem(KP(curU));progress=s?JSON.parse(s):{};
+}
+function saveProg(){ if(curU)localStorage.setItem(KP(curU),JSON.stringify(progress)); }
+function gp(n){ return progress[n]||null; }
+
+function mWip(n){
+  const p=progress[n];
+  if(p?.status==='completed'||p?.status==='skipped')return;
+  const has=(p?.typedIdx?.length||0)>0;
+  progress[n]={
+    status:has?'in_progress':'not_started',
+    lastDate:has?(p?.lastDate||iso()):(p?.lastDate||null),
+    completedDate:null,skippedDate:null,
+    typedIdx:p?.typedIdx||[],bestTime:p?.bestTime||null};
+  saveProg();
+}
+
+function mDone(n,sec){
+  const p=progress[n];
+  const best=p?.bestTime?Math.min(p.bestTime,sec):sec;
+  progress[n]={status:'completed',lastDate:iso(),
+    completedDate:p?.completedDate||iso(),skippedDate:null,
+    typedIdx:[],bestTime:best};
+  saveProg();
+}
+
+function mSkip(n){
+  const p=progress[n];
+  progress[n]={status:'skipped',lastDate:iso(),completedDate:null,
+    skippedDate:p?.skippedDate||iso(),
+    typedIdx:p?.typedIdx||[],bestTime:p?.bestTime||null};
+  saveProg();
+}
+
+function saveIdx(n){
+  const p=progress[n];
+  // 単語スキップを使用した場合は、ステータスを強制的にskippedにする
+  if(!usedWordSkip && (p?.status==='completed'||p?.status==='skipped'))return;
+  const idx=chars.reduce((a,c,i)=>(!c.ia&&c.ty&&!c.mi)?[...a,i]:a,[]);
+  const st = usedWordSkip ? 'skipped' : (idx.length>0?'in_progress':(p?.status||'not_started'));
+  
+  progress[n]={
+    status: st,
+    lastDate: idx.length>0 ? iso() : (p?.lastDate||null),
+    completedDate: p?.completedDate||null,
+    skippedDate: usedWordSkip ? iso() : (p?.skippedDate||null),
+    typedIdx: idx,
+    bestTime: p?.bestTime||null
+  };
+  saveProg();
+}
+
+// ════════════════════════════════════════════
+// SCREENS
+// ════════════════════════════════════════════
+function go(name){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  Q(`scr-${name}`)?.classList.add('on');
+  if(name==='user'){renderU();}
+  if(name==='home'){Q('nhome').classList.add('on');renderHome();}
+  if(name==='prac'){Q('nprac').classList.add('on');Q('td').focus();}
+  Q('nprac').disabled=!inited||curI>=problems.length;
+}
+
+// ════════════════════════════════════════════
+// HOME SCREEN
+// ════════════════════════════════════════════
+function renderHome(){
+  Q('hnm').textContent=curU?`👤 ${esc(curU)}`:'';
+  let dn=0,wip=0,sk=0,no=0;
+  problems.forEach(p=>{
+    const s=progress[p.n]?.status||'not_started';
+    if(s==='completed')dn++;
+    else if(s==='in_progress')wip++;
+    else if(s==='skipped')sk++;
+    else no++;
+  });
+  Q('stot').textContent=problems.length; Q('sdone').textContent=dn;
+  Q('swip').textContent=wip; Q('sskip').textContent=sk; Q('snone').textContent=no;
+
+  const tb=Q('htb'); tb.innerHTML='';
+  if(!problems.length){
+    tb.innerHTML='<tr><td colspan="7" style="color:var(--dim);text-align:center;padding:18px">問題データがありません</td></tr>';
+    return;
+  }
+  problems.forEach((p,i)=>{
+    const pg=progress[p.n], st=pg?.status||'not_started';
+    const badge={
+      completed:'<span class="sb sd">✅ 正解済</span>',
+      in_progress:'<span class="sb sw">📝 実施中</span>',
+      skipped:'<span class="sb sk">⏭ スキップ</span>',
+    }[st]||'<span class="sb sn">— 未実施</span>';
+    const canRetry=st==='in_progress'||st==='skipped';
+    const tr=mk('tr');
+    tr.innerHTML=`
+      <td>${p.n}</td>
+      <td style="font-family:monospace;font-size:.78rem;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(p.file)}">${esc(p.file)}</td>
+      <td>${badge}</td>
+      <td style="font-size:.76rem;color:var(--dim)">${pg?.lastDate?fmtD(pg.lastDate):'—'}</td>
+      <td style="font-size:.76rem;color:var(--ok)">${pg?.completedDate?fmtD(pg.completedDate):'—'}</td>
+      <td style="font-size:.76rem;color:var(--cur)">${pg?.bestTime?pg.bestTime+'秒':'—'}</td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn bp" style="padding:4px 9px;font-size:.76rem" onclick="startP(${i})">▶ 開始</button>
+        ${canRetry?`<button class="btn bw" style="padding:4px 9px;font-size:.76rem" onclick="retryP(${i})">🔄 再挑戦</button>`:''}
+      </td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function startP(i){ retryMode=false; go('prac'); loadProb(i); }
+function retryP(i){ retryMode=true;  go('prac'); loadProb(i); }
+
+// ════════════════════════════════════════════
+// CHARS & PROBLEM LOAD
+// ════════════════════════════════════════════
+const isAuto=ch=>!/[a-zA-Z0-9]/.test(ch);
+
+// 要件2: 「」内の文字はそのまま表示、入力不要（「」自体は非表示）
+function initChars(text){
+  chars=[];
+  let inBrackets = false;
+  for(let i=0; i<text.length; i++){
+    const ch = text[i];
+    if(ch === '「'){
+      inBrackets = true;
+      continue;
+    }
+    if(ch === '」'){
+      inBrackets = false;
+      continue;
+    }
+    const auto = inBrackets || isAuto(ch);
+    chars.push({ch, ia: auto, ty: auto, mi: false});
+  }
+}
+
+function skipA(){
+  while(curP<chars.length&&(chars[curP].ia||chars[curP].ty||chars[curP].mi))curP++;
+}
+
+function loadProb(idx){
+  if(inited&&problems.length)saveIdx(problems[curI].n);
+  stopTimer();
+  curI=Math.max(0,Math.min(idx,problems.length-1));
+  const p=problems[curI];
+  history.replaceState(null,'',`?n=${p.n}`);
+
+  usedWordSkip=false; // フラグの初期化
+  initChars(p.text); curP=0; skipA();
+  const pg=gp(p.n), st=pg?.status||'not_started';
+
+  hideTrans();
+  Q('bresume').style.display='none';
+  Q('bwskip').style.display='';
+  Q('bskip').style.display='';
+
+  if(retryMode){
+    // 前回入力できた文字だけを復元。スキップした（以前入力できなかった）文字は_のまま
+    (pg?.typedIdx||[]).forEach(i=>{if(i<chars.length)chars[i].ty=true;});
+    curP=0;skipA();
+    setStat('📂 前回の続きから再開。続きを入力してください。','');
+    mWip(p.n);
+  } else if(st==='completed'){
+    chars.forEach(c=>{if(!c.ia)c.ty=true;}); curP=chars.length;
+    Q('bwskip').style.display='none'; Q('bskip').style.display='none';
+    showTrans(p.ja);
+    setStat(`✅ 正解済み！${pg?.completedDate?' 正解日時: '+fmtD(pg.completedDate):''}`, 'ok');
+  } else if(st==='skipped'){
+    (pg?.typedIdx||[]).forEach(i=>{if(i<chars.length)chars[i].ty=true;});
+    chars.forEach(c=>{if(!c.ia&&!c.ty)c.mi=true;}); curP=chars.length;
+    Q('bwskip').style.display='none'; Q('bskip').style.display='none';
+    showTrans(p.ja);
+    setStat('⏭ スキップ済み。リセットか再挑戦で再チャレンジできます。','bad');
+  } else {
+    const hasSaved=(pg?.typedIdx?.length||0)>0;
+    Q('bresume').style.display=hasSaved?'':'none';
+    setStat('▲ 音声を聞いて英文をキー入力してください','');
+    mWip(p.n);
+  }
+
+  // Audio
+  if(repeatTimer){clearTimeout(repeatTimer);repeatTimer=null;}
+  const a=Q('aud'); a.src=p.file; a.load();
+  Q('bp2').textContent='▶ 再生';
+  Q('tc').textContent='0:00'; Q('tt').textContent='0:00';
+  Q('sbar').value=0;
+  // Reset speed to 1.0x
+  spd(1);
+
+  Q('pnum').textContent=`問題 ${p.n}  /  ${problems.at(-1).n}`;
+  Q('bprev').disabled=curI===0;
+  Q('bnext').disabled=curI===problems.length-1;
+  Q('nprac').disabled=false;
+  updBadge(p.n);
+  Q('ptimer').textContent='⏱ 0秒';
+  timerSec=0; timerOn=false;
+
+  render(); updBar();
+  Q('td').focus();
+}
+
+// ════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════
+function render(){
+  const el=Q('td'); el.innerHTML='';
+  let i=0;
+  while(i<chars.length){
+    const c=chars[i];
+    if(c.ia){
+      const sp=mk('span','ch au');
+      sp.innerHTML=c.ch===' '?'&nbsp;':esc(c.ch);
+      el.appendChild(sp); i++;
+    } else {
+      const wg=mk('span','wg');
+      while(i<chars.length&&!chars[i].ia){
+        const ci=chars[i];
+        const cls='ch '+(ci.ty?'ty':ci.mi?'mi':i===curP?'cu':'bl');
+        const cs=mk('span',cls);
+        cs.textContent=(ci.ty||ci.mi)?ci.ch:'_';
+        wg.appendChild(cs); i++;
+      }
+      el.appendChild(wg);
+    }
+  }
+}
+
+function updBar(){
+  const tot=chars.filter(c=>!c.ia).length;
+  const dn=chars.filter(c=>!c.ia&&c.ty).length;
+  Q('pbf').style.width=tot?(dn/tot*100)+'%':'0%';
+}
+
+function updBadge(n){
+  const s=progress[n]?.status;
+  Q('pbadge').innerHTML={
+    completed:'<span class="sb sd">✅ 正解済</span>',
+    in_progress:'<span class="sb sw">📝 実施中</span>',
+    skipped:'<span class="sb sk">⏭ スキップ</span>',
+  }[s]||'<span class="sb sn">— 未実施</span>';
+}
+
+function showTrans(ja){ Q('tt2').textContent=ja; Q('ta').style.display='block'; }
+function hideTrans(){ Q('ta').style.display='none'; }
+function setStat(msg,cls){ const e=Q('stmsg'); e.textContent=msg; e.className=cls; }
+
+// ════════════════════════════════════════════
+// KEYBOARD INPUT
+// ════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(!Q('scr-prac').classList.contains('on'))return;
+  if(e.key.length!==1)return;
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(['sbar','vbar'].includes(document.activeElement?.id)){Q('td').focus();return;}
+  if(document.activeElement===Q('nname'))return;
+  e.preventDefault();
+  typeKey(e.key);
+});
+
+function typeKey(k){
+  if(curP>=chars.length)return;
+  if(!timerOn)startTimer();
+  const c=chars[curP];
+  if(k.toLowerCase()===c.ch.toLowerCase()){
+    c.ty=true; playDing(); curP++; skipA();
+    saveIdx(problems[curI].n);
+    render(); updBar();
+    if(curP>=chars.length)onDone();
+  } else {
+    playBuzz();
+    const d=Q('td');
+    d.classList.remove('shake'); void d.offsetWidth;
+    d.classList.add('shake'); setTimeout(()=>d.classList.remove('shake'),330);
+  }
+}
+
+// ════════════════════════════════════════════
+// SKIP FUNCTIONS
+// ════════════════════════════════════════════
+function skipWord(){
+  if(curP>=chars.length)return;
+  usedWordSkip = true; // 要件21：単語スキップを使った場合はスキップとして評価する
+  
+  let e=curP;
+  while(e<chars.length&&!chars[e].ia)e++;
+  let any=false;
+  for(let j=curP;j<e;j++){
+    if(!chars[j].ty&&!chars[j].mi){chars[j].mi=true;any=true;}
+  }
+  if(any)playWSkip();
+  curP=e; skipA();
+  saveIdx(problems[curI].n);
+  render(); updBar();
+  if(curP>=chars.length)onDone(); // 途中でスキップを使用して最後まで到達したケースの処理へ
+}
+
+function skipAll(){
+  if(!confirm('スキップしますか？残りの答えをすべて表示します。'))return;
+  chars.forEach(c=>{if(!c.ia&&!c.ty)c.mi=true;});
+  curP=chars.length; onMissed();
+}
+
+function onMissed(){
+  const p=problems[curI];
+  mSkip(p.n); updBadge(p.n);
+  showTrans(p.ja);
+  Q('bwskip').style.display='none'; Q('bskip').style.display='none';
+  Q('bresume').style.display='none';
+  setStat('⏭ スキップしました。オレンジが入力できなかった文字です。','bad');
+  stopTimer(); render(); updBar();
+}
+
+// ════════════════════════════════════════════
+// COMPLETE
+// ════════════════════════════════════════════
+function onDone(){
+  stopTimer();
+  const p=problems[curI];
+  
+  if(usedWordSkip) {
+    // 単語スキップを利用した場合は「スキップ扱い」とする
+    mSkip(p.n); updBadge(p.n);
+    setStat('⏭ 最後まで到達しましたが、単語スキップを使用したためスキップ扱いとなります。','bad');
+    showTrans(p.ja);
+    Q('bwskip').style.display='none'; Q('bskip').style.display='none';
+    Q('bresume').style.display='none';
+    Q('ctime').textContent=`⏱ ${timerSec}秒`;
+    Q('cja').textContent=p.ja;
+    Q('cnext').disabled=curI>=problems.length-1;
+    Q('ocmp').classList.add('show');
+    Q('ocmp').querySelector('h2').textContent = '🏁 終了 (スキップあり)';
+    Q('ocmp').querySelector('h2').style.color = 'var(--wrn)';
+    Q('ocmp').querySelector('.card2').style.borderColor = 'var(--wrn)';
+  } else {
+    // 全て正確に入力できた場合
+    mDone(p.n,timerSec); updBadge(p.n);
+    playFanfare();
+    setStat('🎉 全問正解！','ok');
+    showTrans(p.ja);
+    Q('bwskip').style.display='none'; Q('bskip').style.display='none';
+    Q('bresume').style.display='none';
+    Q('ctime').textContent=`⏱ ${timerSec}秒  |  正解日時: ${fmtD(iso())}`;
+    Q('cja').textContent=p.ja;
+    Q('cnext').disabled=curI>=problems.length-1;
+    Q('ocmp').classList.add('show');
+    Q('ocmp').querySelector('h2').textContent = '🎉 正解！';
+    Q('ocmp').querySelector('h2').style.color = 'var(--ok)';
+    Q('ocmp').querySelector('.card2').style.borderColor = 'var(--ok)';
+  }
+}
+
+function closeCmp(){ Q('ocmp').classList.remove('show'); }
+function nextCmp(){ closeCmp(); retryMode=false; next(); }
+
+// ════════════════════════════════════════════
+// TIMER
+// ════════════════════════════════════════════
+function startTimer(){
+  timerOn=true; timerSec=0;
+  const t0=Date.now();
+  timerIv=setInterval(()=>{
+    timerSec=Math.floor((Date.now()-t0)/1000);
+    Q('ptimer').textContent=`⏱ ${timerSec}秒`;
+  },500);
+}
+function stopTimer(){ if(timerIv){clearInterval(timerIv);timerIv=null;} }
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+function prev(){ if(curI>0){retryMode=false;loadProb(curI-1);} }
+function next(){ if(curI<problems.length-1){retryMode=false;loadProb(curI+1);} }
+
+function rst(){
+  if(!confirm('この問題の進捗をリセットしますか？'))return;
+  const n=problems[curI].n;
+  progress[n]={status:'not_started',lastDate:null,completedDate:null,skippedDate:null,typedIdx:[],bestTime:null};
+  saveProg(); retryMode=false; loadProb(curI);
+}
+
+function resume(){
+  const pg=gp(problems[curI].n);
+  (pg?.typedIdx||[]).forEach(i=>{if(i<chars.length)chars[i].ty=true;});
+  curP=0; skipA();
+  Q('bresume').style.display='none';
+  setStat('📂 前回の続きから再開。続きを入力してください。','');
+  render(); updBar();
+  Q('td').focus();
+}
+
+// ════════════════════════════════════════════
+// AUDIO PLAYER
+// ════════════════════════════════════════════
+const aud=Q('aud');
+aud.addEventListener('timeupdate',()=>{
+  if(seeking)return;
+  const d=aud.duration||0;
+  Q('tc').textContent=fmtT(aud.currentTime);
+  Q('sbar').value=d?aud.currentTime/d*100:0;
+});
+aud.addEventListener('durationchange',()=>Q('tt').textContent=fmtT(aud.duration));
+aud.addEventListener('play', ()=>{ Q('bp2').textContent='⏸ 停止'; ac(); });
+aud.addEventListener('pause',()=>Q('bp2').textContent='▶ 再生');
+aud.addEventListener('ended',()=>{
+  Q('bp2').textContent='▶ 再生';
+  if(Q('chkRepeat').checked){
+    if(repeatTimer)clearTimeout(repeatTimer);
+    repeatTimer=setTimeout(()=>{
+      aud.currentTime=0;
+      aud.play().catch(()=>{});
+    },1000);
+  }
+});
+
+function tp(){
+  if(repeatTimer){clearTimeout(repeatTimer);repeatTimer=null;}
+  aud.paused?aud.play().catch(()=>{}):aud.pause();
+}
+function sr(s){ aud.currentTime=Math.max(0,Math.min(aud.duration||0,aud.currentTime+s)); }
+function osi(){ seeking=true; if(aud.duration)Q('tc').textContent=fmtT(aud.duration*Q('sbar').value/100); }
+function osc(){ if(aud.duration)aud.currentTime=aud.duration*Q('sbar').value/100; seeking=false; Q('sbar').blur(); }
+function spd(v){
+  aud.playbackRate=v;
+  document.querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',parseFloat(b.dataset.v)===v));
+}
+
+// ════════════════════════════════════════════
+// SAVE ON CLOSE & INIT
+// ════════════════════════════════════════════
+window.addEventListener('beforeunload',()=>{ if(inited&&problems.length)saveIdx(problems[curI].n); });
+
+init();
+</script>
+</body>
+</html>
